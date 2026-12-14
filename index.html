@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#16307a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mes ventes"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mes ventes · One Digit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* One Digit: navy ground, gold accent, coral for losses */
+:root{color-scheme:light dark;--g:#16307a;--g2:#1e3f99;--lime:#ffd21f;--coral:#ff6f59;--ok:#1f9d6b;--bg:light-dark(#ffffff,#0b1226);--card:light-dark(#f4f6fb,#131c36);--ink:light-dark(#0f1a3a,#e9edf7);--mut:light-dark(#5a6482,#a3adc8);--line:light-dark(#e1e6f2,#243055)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.num,.kp b,td.n{font-variant-numeric:tabular-nums}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:max(16px,4vw)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:radial-gradient(120% 140% at 100% 0%,#2b4fb3 0%,#16307a 55%,#0f2259 100%);color:#fff;padding-block:calc(18px + env(safe-area-inset-top)) 30px;border-radius:0 0 28px 28px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:700 17px "Inter Tight",sans-serif;color:#fff}.brand small{display:block;font:500 12px Inter,sans-serif;color:#b9c6ea}.logo{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--lime);color:var(--g);font:800 15px "Inter Tight",sans-serif}
+.month{display:flex;align-items:center;background:#ffffff17;border:1px solid #ffffff26;border-radius:999px;padding:3px}
+.month button{background:transparent;border:0;color:#fff;border-radius:50%;width:38px;height:38px;cursor:pointer;font-size:18px}
+.month button:hover{background:#ffffff1f}
+.month span{min-width:7.5em;text-align:center;font-weight:600;font-size:14px;text-transform:capitalize}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;margin-top:22px;align-items:end}
+.hero .lab{color:var(--lime);font-size:13px;font-weight:700;letter-spacing:.02em}
+.hero .big{font-size:clamp(48px,11vw,88px);font-weight:800;margin:8px 0 6px}
+.hero .fc{color:#d6def5;font-size:15px}
+.goal{margin-top:16px}
+.goal{background:#ffffff12;border:1px solid #ffffff1f;border-radius:18px;padding:14px 16px;margin-top:18px}
+.goal .gl{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#d6def5;font-size:14px;margin-bottom:10px;min-height:40px}
+.gbtn{display:flex;align-items:center;gap:8px;background:none;border:0;color:#fff;cursor:pointer;padding:6px 0;min-height:40px}.gbtn b{font:700 20px "Inter Tight",sans-serif}.gbtn svg{width:16px;height:16px;fill:none;stroke:var(--lime);stroke-width:2}
+.gform{display:flex;align-items:center;gap:6px}.gform[hidden]{display:none}.gform input{width:90px;min-height:40px;padding:6px 10px;border-radius:10px;border:1px solid var(--lime);background:#ffffff1a;color:#fff;font-weight:700;text-align:right}.gok{background:var(--lime);color:var(--g);border:0;border-radius:10px;min-height:40px;padding:0 14px;font-weight:800;cursor:pointer}
+.bar{height:12px;background:#ffffff26;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--lime);border-radius:8px;width:0;transition:width .6s}
+.goal small{display:flex;justify-content:space-between;color:#d6def5;margin-top:6px;font-size:13px}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kp div{background:#ffffff14;border:1px solid #ffffff1f;border-radius:16px;padding:14px}
+.kp div{display:flex;flex-direction:column-reverse;gap:6px}.kp b{display:block;font:700 24px "Inter Tight",sans-serif;letter-spacing:-.02em}.kp span{font-size:12px;color:#b9c6ea;font-weight:600}
+.kp .roas.good b{color:#7ee2a8}.kp .roas.bad b{color:#ff8a78}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;align-items:flex-end;background:light-dark(#fffffff0,#0b1226f0);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom))}
+.tabbar button{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--mut);font-size:12px;font-weight:600;padding:6px 2px;min-height:56px;cursor:pointer}
+.tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button[aria-selected=true]{color:var(--g)}
+.tabbar button.mid svg{width:54px;height:54px;padding:14px;margin-top:-28px;border-radius:50%;background:var(--g);stroke:#fff;box-shadow:0 8px 22px #16307a55}
+.tabbar button.mid[aria-selected=true] svg{background:var(--lime);stroke:var(--g)}
+:root[data-theme=dark] .tabbar button[aria-selected=true]{color:var(--lime)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tabbar button[aria-selected=true]{color:var(--lime)}}
+@media(max-width:720px){.hero{grid-template-columns:1fr}}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top"><div class="brand"><span class="logo">1D</span><span>One Digit<small>Suivi des ventes</small></span></div>
+   <div class="month"><button id="prev" aria-label="Mois précédent">‹</button><span id="mlab">—</span><button id="next" aria-label="Mois suivant">›</button></div></div>
+  <div class="hero">
+   <div><div class="lab">Bénéfice net du mois</div>
+    <div class="big num" id="kBen">0,00 $</div><div class="fc"><span id="kFc">0 FC</span> · après pub et commission Chariow</div>
+    <div class="goal"><div class="gl"><span>Objectif du mois</span><button type="button" id="gBtn" class="gbtn" aria-label="Modifier l'objectif"><b id="gVal">100 $</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button><form id="gForm" class="gform" hidden><input type="text" id="gIn" inputmode="decimal" autocomplete="off" aria-label="Objectif du mois en dollars"><span>$</span><button class="gok">OK</button></form></div><div class="bar"><i id="gBar"></i></div><small><span id="gTxt">—</span><span id="gPct">0 %</span></small></div></div>
+   <div class="kp">
+    <div><b class="num" id="kCa">0 $</b><span>Chiffre d'affaires</span></div>
+    <div><b class="num" id="kPub">0 $</b><span>Dépenses pub</span></div>
+    <div><b class="num" id="kV">0</b><span>Ventes</span></div>
+    <div><b class="num" id="kMar">—</b><span>Marge nette</span></div>
+    <div class="roas" id="kRoasBox"><b class="num" id="kRoas">—</b><span>ROAS</span></div>
+    <div><b class="num" id="kCpv">—</b><span>Coût pub par vente</span></div>
+   </div>
+  </div>
+ </div>
+</header>
+<nav class="tabbar" role="tablist"><button role="tab" data-v="bord" aria-selected="true" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/></svg><span>Accueil</span></button><button role="tab" data-v="saisie" aria-selected="false" class="mid"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v10M7 12h10"/></svg><span>Saisir</span></button><button role="tab" data-v="produits" aria-selected="false" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg><span>Produits</span></button><button role="tab" data-v="reglages" aria-selected="false" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Réglages</span></button></nav>
+
+<style>
+main{padding-block:16px calc(110px + env(safe-area-inset-bottom))}
+section[hidden]{display:none}
+h2{font-size:24px;margin:28px 0 12px}
+h3{font-size:18px;margin:26px 0 10px}
+.note{color:var(--mut);font-size:14px}
+.card{background:var(--card);border-radius:20px;padding:18px;border:1px solid var(--line)}
+.chart{display:flex;align-items:flex-end;gap:3px;height:190px;padding-top:10px;border-bottom:2px solid var(--line);background:repeating-linear-gradient(to top,transparent 0 46px,var(--line) 46px 47px)}
+.chart .d{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative;cursor:default}
+.chart .d i{display:block;width:100%;max-width:22px;border-radius:4px 4px 0 0;background:var(--g)}
+:root[data-theme=dark] .chart .d i{background:var(--lime)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chart .d i{background:var(--lime)}}
+.chart .d i.neg{background:var(--coral)!important;border-radius:0 0 4px 4px}
+.xax{display:flex;gap:3px;font-size:11px;color:var(--mut)}.xax span{flex:1;text-align:center}
+.verdict{display:grid;gap:12px;font-size:15px;margin:4px 0 8px}.verdict p{margin:0;padding-left:14px;border-left:3px solid var(--lime)}.verdict b{font-family:"Inter Tight",sans-serif}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-top:8px;flex-wrap:wrap}
+.tip{min-height:24px;font-size:14px;margin-top:8px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.prow .pb{grid-column:1/-1;height:10px;background:var(--line);border-radius:6px;overflow:hidden}.prow .pb i{display:block;height:100%;background:var(--g)}
+.prow .pb i.neg{background:var(--coral)}
+.prow small{grid-column:1/-1;color:var(--mut);font-size:13px}
+.neg-t{color:var(--coral)}.pos-t{color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mut);font-weight:600;font-size:13px;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.loss td{background:color-mix(in srgb,var(--coral) 12%,transparent)}
+.x{background:none;border:0;color:var(--mut);cursor:pointer;min-width:44px;min-height:44px}
+.empty{padding:28px;text-align:center;color:var(--mut)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}.stack td.n{text-align:start}}
+</style>
+<div id="login" hidden style="position:fixed;inset:0;z-index:50;background:radial-gradient(120% 90% at 100% 0%,#2b4fb3 0%,#16307a 55%,#0f2259 100%);display:grid;place-items:center;padding:24px">
+ <form id="fL" style="width:100%;max-width:360px;background:#fff;color:#0f1a3a;border-radius:24px;padding:26px 22px;box-shadow:0 20px 50px #0006">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px"><span style="display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#ffd21f;color:#16307a;font:800 18px 'Inter Tight',sans-serif">1D</span><div><b style="font:700 18px 'Inter Tight',sans-serif">Mes ventes</b><br><small style="color:#5b6584">Suivi des ventes et de la pub</small></div></div>
+  <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px" for="lE">E-mail</label>
+  <input id="lE" type="email" autocomplete="email" required style="width:100%;padding:12px;border-radius:12px;border:1px solid #cfd6ea;margin-bottom:12px">
+  <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px" for="lP">Mot de passe</label>
+  <input id="lP" type="password" autocomplete="current-password" required minlength="6" style="width:100%;padding:12px;border-radius:12px;border:1px solid #cfd6ea;margin-bottom:16px">
+  <button id="lB" style="width:100%;padding:13px;border-radius:12px;border:0;background:#16307a;color:#fff;font-weight:700;cursor:pointer">Se connecter</button>
+  <p id="lM" style="font-size:13px;color:#c0392b;min-height:18px;margin:10px 0 0"></p>
+ </form>
+</div>
+<main class="wrap">
+<section id="v-bord">
+ <div id="loadMsg" class="note">Chargement de tes données…</div>
+ <div class="card verdict" id="verdict"></div>
+ <h2 style="margin-top:26px">Jour par jour</h2>
+ <div class="card"><div class="chart" id="chart"></div><div class="xax" id="xax"></div>
+  <div class="legend"><span>■ Bénéfice net du jour</span><span class="neg-t">■ Jour en perte</span></div>
+  <div class="tip" id="tip">Touche une barre pour voir le détail du jour.</div></div>
+ <h3>Quel produit rapporte le plus</h3>
+ <div id="prods"></div>
+ <h3>Dernières saisies du mois</h3>
+ <div class="scroll"><table class="stack" id="jt"><thead><tr><th>Date</th><th>Produit</th><th class="n">Ventes</th><th class="n">CA</th><th class="n">Pub</th><th class="n">Bénéfice</th><th></th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<style>
+form{display:grid;gap:16px;max-width:560px}
+label{display:grid;gap:6px;font-weight:600;font-size:14px}
+input,select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:48px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--lime);outline-offset:1px;border-color:var(--g)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.go{background:var(--g);color:#fff;border:0;border-radius:12px;min-height:52px;font-weight:700;cursor:pointer;padding:0 20px}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer}
+.prev{background:var(--card);border-radius:14px;padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:13px;color:var(--mut)}
+.prev b{display:block;font:700 20px "Inter Tight",sans-serif;color:var(--ink)}
+.msg{min-height:22px;font-weight:600}
+.plist .it{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+@media(max-width:520px){.plist .it{grid-template-columns:minmax(0,1fr) 90px auto}}
+</style>
+<section id="v-saisie" hidden>
+ <h2>Saisir les chiffres du jour</h2>
+ <p class="note">Une ligne par produit. Recopie la dépense pub depuis le Gestionnaire de publicités (colonne « Montant dépensé ») : elle change chaque jour, c'est normal.</p>
+ <form id="fE">
+  <div class="two"><label>Date<input type="date" id="eD" required></label>
+   <label>Produit<select id="eP" required></select></label></div>
+  <div class="two"><label>Nombre de ventes<input type="number" id="eV" min="0" step="1" inputmode="numeric" value="0" required></label>
+   <label>Dépense pub ($)<input type="number" id="eA" min="0" step="0.01" inputmode="decimal" value="0" required></label></div>
+  <label>Note (facultatif)<input id="eN" maxlength="140" placeholder="Ex. nouvelle vidéo en pub"></label>
+  <div class="prev"><div><b id="pCa">0 $</b>Chiffre d'affaires</div><div><b id="pCo">0 $</b>Commission</div><div><b id="pBe">0 $</b>Bénéfice net</div></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="go" id="eSave">Enregistrer</button><button type="button" class="ghost" id="eCancel" hidden>Annuler la modification</button></div>
+  <div class="msg" id="eMsg" role="status"></div>
+ </form>
+</section>
+
+<section id="v-produits" hidden>
+ <h2>Mes produits</h2>
+ <p class="note">Le prix sert à calculer le chiffre d'affaires. Si tu changes un prix, les anciennes ventes gardent le prix du jour où tu les as notées.</p>
+ <div class="plist" id="plist"></div>
+ <form id="fP" style="margin-top:18px">
+  <div class="two"><label>Nouveau produit<input id="pN" maxlength="90" required placeholder="Nom du produit"></label>
+   <label>Prix ($)<input type="number" id="pPx" min="0" step="0.01" inputmode="decimal" required></label></div>
+  <button class="go">Ajouter le produit</button><div class="msg" id="pMsg" role="status"></div>
+ </form>
+</section>
+
+<section id="v-reglages" hidden>
+ <h2>Réglages</h2>
+ <form id="fS">
+  <label>Commission Chariow (%)<input type="number" id="sC" min="0" max="100" step="0.1" inputmode="decimal" required></label>
+  <label>Taux du jour : 1 $ = … FC<input type="number" id="sT" min="1" step="1" inputmode="numeric" required></label>
+  <button class="go">Enregistrer les réglages</button><div class="msg" id="sMsg" role="status"></div>
+ </form>
+ <button type="button" id="logout" class="go" style="margin-top:18px;background:transparent;color:var(--coral);border:1px solid var(--coral)">Se déconnecter</button>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=n=>(n<0?'-':'')+Math.abs(n).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' $';
+const pct=n=>(n*100).toLocaleString('fr-FR',{maximumFractionDigits:1})+' %';
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+let db=null,prods=[],entries=[],set={commission:15,taux:2850,objectif:100},editId=null;
+let cur=new Date();cur={y:cur.getFullYear(),m:cur.getMonth()};
+const calc=e=>{const ca=(+e.ventes||0)*(+e.prix||0),co=ca*set.commission/100,be=ca-co-(+e.pub||0);return{ca,co,be}};
+
+function tabs(v){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+ document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='v-'+v);}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>tabs(b.dataset.v)));
+$('#prev').onclick=()=>{cur.m--;if(cur.m<0){cur.m=11;cur.y--}render()};
+$('#next').onclick=()=>{cur.m++;if(cur.m>11){cur.m=0;cur.y++}render()};
+
+function render(){
+ const key=cur.y+'-'+pad(cur.m+1);$('#mlab').textContent=MOIS[cur.m]+' '+cur.y;
+ const es=entries.filter(e=>(e.date||'').startsWith(key));
+ let ca=0,pub=0,v=0,be=0;es.forEach(e=>{const c=calc(e);ca+=c.ca;pub+=+e.pub||0;v+=+e.ventes||0;be+=c.be});
+ $('#kBen').textContent=usd(be);$('#kFc').textContent=Math.round(be*set.taux).toLocaleString('fr-FR')+' FC';
+ $('#kCa').textContent=usd(ca);$('#kPub').textContent=usd(pub);$('#kV').textContent=v;
+ $('#kMar').textContent=ca?pct(be/ca):'—';$('#kRoas').textContent=pub?(ca/pub).toLocaleString('fr-FR',{maximumFractionDigits:2})+'x':'—';$('#kCpv').textContent=v&&pub?usd(pub/v):'—';
+ const g=Math.max(0,Math.min(1,be/set.objectif));
+ const roas=pub?ca/pub:0,seuil=1/(1-set.commission/100),reste=Math.max(0,set.objectif-be);
+ $('#verdict').innerHTML=!es.length?'<p><b>Ce mois-ci :</b> aucune vente notée pour l\'instant. Appuie sur le bouton <b>+</b> en bas pour noter ta première journée.</p>':
+ `<p><b>${be>=0?'✅ Tu gagnes de l\'argent':'⚠️ Tu perds de l\'argent'}</b> ce mois-ci : ${usd(be)} de bénéfice net après la pub et la commission Chariow.</p>`+
+ (pub?`<p><b>Ta pub :</b> chaque 1 $ dépensé t'a rapporté ${(roas).toLocaleString('fr-FR',{maximumFractionDigits:2})} $ de ventes. ${roas>=seuil*1.5?'C\'est très bon, tu peux augmenter un peu le budget.':roas>=seuil?'C\'est rentable, mais de justesse : améliore la page de vente ou le visuel.':'Ce n\'est pas rentable : il faut au moins '+seuil.toLocaleString('fr-FR',{maximumFractionDigits:2})+' $ de ventes pour 1 $ de pub. Revois la pub ou la page.'}</p>`:'')+
+ `<p><b>Objectif :</b> ${reste>0?'il te reste '+usd(reste)+' pour atteindre '+usd(set.objectif)+'.':'atteint, bravo ! 🎉'}</p>`;$('#gBar').style.width=g*100+'%';$('#gPct').textContent=Math.round(g*100)+' %';$('#gTxt').textContent=reste0(be);$('#gVal').textContent=usd(set.objectif).replace(',00','');const rb=$('#kRoasBox');rb.className='roas'+(pub?(roas>=seuil?' good':' bad'):'');
+ // chart
+ const days=new Date(cur.y,cur.m+1,0).getDate(),per=[];for(let d=1;d<=days;d++)per.push({d,ca:0,pub:0,v:0,be:0,n:0});
+ es.forEach(e=>{const d=+e.date.slice(8,10),c=calc(e),p=per[d-1];if(!p)return;p.ca+=c.ca;p.pub+=+e.pub||0;p.v+=+e.ventes||0;p.be+=c.be;p.n++});
+ const mx=Math.max(1,...per.map(p=>Math.abs(p.be)));
+ $('#chart').innerHTML=per.map(p=>`<div class="d" data-d="${p.d}" tabindex="0" aria-label="Jour ${p.d}"><i class="${p.be<0?'neg':''}" style="height:${p.n?Math.max(3,Math.abs(p.be)/mx*100):0}%"></i></div>`).join('');
+ $('#xax').innerHTML=per.map(p=>`<span>${p.d===1||p.d%5===0?p.d:''}</span>`).join('');
+ document.querySelectorAll('#chart .d').forEach(el=>{const sh=()=>{const p=per[el.dataset.d-1];$('#tip').innerHTML=p.n?`<b>${p.d} ${MOIS[cur.m]}</b> · ${p.v} vente(s) · CA ${usd(p.ca)} · pub ${usd(p.pub)} · <b class="${p.be<0?'neg-t':'pos-t'}">bénéfice ${usd(p.be)}</b>`:`${p.d} ${MOIS[cur.m]} : rien de noté.`};el.onmouseenter=sh;el.onclick=sh;el.onfocus=sh});
+ // products
+ const byP={};es.forEach(e=>{const k=e.produit;byP[k]=byP[k]||{nom:e.nomProduit,ca:0,pub:0,v:0,be:0};const c=calc(e);byP[k].ca+=c.ca;byP[k].pub+=+e.pub||0;byP[k].v+=+e.ventes||0;byP[k].be+=c.be});
+ const pl=Object.values(byP).sort((a,b)=>b.be-a.be),pm=Math.max(1,...pl.map(p=>Math.abs(p.be)));
+ $('#prods').innerHTML=pl.length?pl.map(p=>`<div class="prow"><b>${esc(p.nom)}</b><b class="num ${p.be<0?'neg-t':''}">${usd(p.be)}</b><div class="pb"><i class="${p.be<0?'neg':''}" style="width:${Math.abs(p.be)/pm*100}%"></i></div><small>${p.v} vente(s) · CA ${usd(p.ca)} · pub ${usd(p.pub)} · ROAS ${p.pub?(p.ca/p.pub).toLocaleString('fr-FR',{maximumFractionDigits:2})+'x':'—'} · coût pub par vente ${p.v&&p.pub?usd(p.pub/p.v):'—'}</small></div>`).join(''):'<div class="empty">Aucune vente notée ce mois-ci. Va dans « Saisir » pour commencer.</div>';
+ // table
+ const rows=[...es].sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
+ $('#jt tbody').innerHTML=rows.length?rows.map(e=>{const c=calc(e);return`<tr class="${c.be<0?'loss':''}"><td>${esc(e.date.slice(8,10)+'/'+e.date.slice(5,7))}</td><td>${esc(e.nomProduit)}${e.note?`<br><span class="note">${esc(e.note)}</span>`:''}</td><td class="n">${+e.ventes||0}</td><td class="n">${usd(c.ca)}</td><td class="n">${usd(+e.pub||0)}</td><td class="n"><b class="${c.be<0?'neg-t':''}">${usd(c.be)}</b></td><td class="n"><button class="x" data-ed="${esc(e.id)}" aria-label="Modifier">✎</button><button class="x" data-del="${esc(e.id)}" aria-label="Supprimer">✕</button></td></tr>`}).join(''):'<tr><td colspan="7" class="empty">Rien pour ce mois.</td></tr>';
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>askDel(b));
+ document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>startEdit(b.dataset.ed));
+ // product select + list
+ const sel=$('#eP'),keep=sel.value;
+ sel.innerHTML=prods.length?prods.map(p=>`<option value="${esc(p.id)}">${esc(p.nom)} — ${usd(+p.prix)}</option>`).join(''):'<option value="">Ajoute d\'abord un produit</option>';
+ if(keep&&prods.some(p=>p.id===keep))sel.value=keep;
+ $('#plist').innerHTML=prods.length?prods.map(p=>`<div class="it"><b>${esc(p.nom)}</b><input type="number" min="0" step="0.01" value="${esc(p.prix)}" data-px="${esc(p.id)}" aria-label="Prix de ${esc(p.nom)}"><button class="x" data-pdel="${esc(p.id)}" aria-label="Retirer">✕</button></div>`).join(''):'<div class="empty">Aucun produit pour l\'instant.</div>';
+ document.querySelectorAll('[data-px]').forEach(i=>i.onchange=async()=>{const v=+i.value;if(!(v>=0)||!db)return;await db.collection('produits').doc(i.dataset.px).update({prix:v});$('#pMsg').textContent='Prix mis à jour.'});
+ document.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>askDel(b,true));
+ preview();
+}
+function reste0(be){const r=set.objectif-be;return r>0?'Encore '+usd(r)+' à gagner':'Objectif atteint 🎉'}
+function askDel(b,prod){
+ if(b.dataset.armed){const id=b.dataset.del||b.dataset.pdel;db&&db.collection(prod?'produits':'journal').doc(id).delete();return}
+ b.dataset.armed=1;b.textContent='Sûr ?';b.style.color='var(--coral)';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='✕';b.style.color=''}},3000);
+}
+function preview(){const p=prods.find(x=>x.id===$('#eP').value);const c=calc({ventes:$('#eV').value,prix:p?p.prix:0,pub:$('#eA').value});
+ $('#pCa').textContent=usd(c.ca);$('#pCo').textContent=usd(c.co);const b=$('#pBe');b.textContent=usd(c.be);b.className=c.be<0?'neg-t':''}
+['#eP','#eV','#eA'].forEach(s=>$(s).addEventListener('input',preview));
+$('#eD').value=today();
+function startEdit(id){const e=entries.find(x=>x.id===id);if(!e)return;editId=id;tabs('saisie');
+ $('#eD').value=e.date;if(prods.some(p=>p.id===e.produit))$('#eP').value=e.produit;$('#eV').value=e.ventes;$('#eA').value=e.pub;$('#eN').value=e.note||'';
+ $('#eSave').textContent='Enregistrer la modification';$('#eCancel').hidden=false;preview()}
+function resetForm(){editId=null;$('#eV').value=0;$('#eA').value=0;$('#eN').value='';$('#eSave').textContent='Enregistrer';$('#eCancel').hidden=true;preview()}
+$('#eCancel').onclick=resetForm;
+$('#fE').addEventListener('submit',async ev=>{ev.preventDefault();if(!db){$('#eMsg').textContent='Sauvegarde indisponible pour le moment.';return}
+ const p=prods.find(x=>x.id===$('#eP').value);if(!p){$('#eMsg').textContent='Choisis un produit.';return}
+ const old=editId&&entries.find(x=>x.id===editId);
+ const doc={date:$('#eD').value,produit:p.id,nomProduit:p.nom,prix:old&&old.produit===p.id?old.prix:+p.prix,ventes:Math.max(0,parseInt($('#eV').value)||0),pub:Math.max(0,+$('#eA').value||0),note:$('#eN').value.trim(),ts:old?old.ts:Date.now()};
+ $('#eSave').disabled=true;
+ try{await (editId?db.collection('journal').doc(editId).set(doc):db.collection('journal').add(doc));
+  const d=doc.date.split('-');cur={y:+d[0],m:+d[1]-1};
+  $('#eMsg').textContent=(editId?'Modifié : ':'Enregistré : ')+p.nom+', '+doc.ventes+' vente(s), bénéfice '+usd(calc(doc).be)+'.';resetForm()}
+ catch(e){$('#eMsg').textContent='Échec de l\'enregistrement, réessaie.'}
+ $('#eSave').disabled=false});
+$('#fP').addEventListener('submit',async ev=>{ev.preventDefault();if(!db)return;const n=$('#pN').value.trim(),px=+$('#pPx').value;if(!n||!(px>=0))return;
+ await db.collection('produits').add({nom:n,prix:px,ordre:Date.now()});$('#pN').value='';$('#pPx').value='';$('#pMsg').textContent='Produit ajouté.'});
+$('#fS').addEventListener('submit',async ev=>{ev.preventDefault();if(!db)return;
+ const s={commission:+$('#sC').value,taux:+$('#sT').value,objectif:set.objectif};await db.doc('reglages/main').set(s);$('#sMsg').textContent='Réglages enregistrés.'});
+function fillSet(){$('#sC').value=set.commission;$('#sT').value=set.taux}
+fillSet();render();
+$('#gBtn').onclick=()=>{$('#gBtn').hidden=true;$('#gForm').hidden=false;$('#gIn').value=set.objectif;$('#gIn').focus();$('#gIn').select()};
+$('#gForm').addEventListener('submit',async ev=>{ev.preventDefault();const v=parseFloat($('#gIn').value.replace(',','.').replace(/\s/g,''));$('#gForm').hidden=true;$('#gBtn').hidden=false;if(!(v>0))return;set.objectif=v;render();if(db)await db.doc('reglages/main').set({...set,objectif:v})});
+
+
+const SB_URL='https://xqlbrjbbtpmaagaaghac.supabase.co',SB_KEY='sb_publishable_Ab3XamJXF7yPmeNH7JWN8Q_N1SEm9TG';
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+const MAP={produits:{t:'od_produits',to:d=>({nom:d.nom,prix:d.prix,ordre:d.ordre}),from:r=>({nom:r.nom,prix:+r.prix,ordre:+r.ordre})},
+ journal:{t:'od_journal',to:d=>({date:d.date,produit:d.produit,nom_produit:d.nomProduit,prix:d.prix,ventes:d.ventes,pub:d.pub,note:d.note,ts:d.ts}),from:r=>({date:r.date,produit:r.produit,nomProduit:r.nom_produit,prix:+r.prix,ventes:+r.ventes,pub:+r.pub,note:r.note||'',ts:+r.ts})}};
+const L={produits:[],journal:[],reglages:[]};
+async function load(c){if(c==='reglages'){const {data}=await sb.from('od_reglages').select('*').maybeSingle();L.reglages.forEach(f=>f({exists:!!data,data:()=>data?{commission:+data.commission,taux:+data.taux,objectif:+data.objectif}:{}}));return}
+ const {data,error}=await sb.from(MAP[c].t).select('*');if(error)throw error;const docs=data.map(r=>({id:r.id,data:()=>MAP[c].from(r)}));L[c].forEach(f=>f({docs}))}
+function coll(c){return{onSnapshot(f,err){L[c].push(f);load(c).catch(e=>err&&err(e))},
+ async add(d){const {error}=await sb.from(MAP[c].t).insert(MAP[c].to(d));if(error)throw error;load(c)},
+ doc(id){return{async set(d){const {error}=await sb.from(MAP[c].t).update(MAP[c].to(d)).eq('id',id);if(error)throw error;load(c)},
+  async update(d){const {error}=await sb.from(MAP[c].t).update(d).eq('id',id);if(error)throw error;load(c)},
+  async delete(){const {error}=await sb.from(MAP[c].t).delete().eq('id',id);if(error)throw error;load(c)}}}}}
+const sbdb={collection:coll,doc(p){return{onSnapshot(f){L.reglages.push(f);load('reglages')},async set(d){const {data:{user}}=await sb.auth.getUser();const {error}=await sb.from('od_reglages').upsert({user_id:user.id,commission:d.commission,taux:d.taux,objectif:d.objectif});if(error)throw error;load('reglages')}}}};
+async function start(){
+ db=sbdb;$('#login').hidden=true;
+ db.collection('produits').onSnapshot(s=>{$('#loadMsg').textContent='';prods=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ordre||0)-(b.ordre||0));render()},()=>{$('#loadMsg').textContent='Impossible de lire les produits. Vérifie ta connexion internet.'});
+ db.collection('journal').onSnapshot(s=>{entries=s.docs.map(d=>({id:d.id,...d.data()}));render()});
+ db.doc('reglages/main').onSnapshot(s=>{if(s.exists){set={...set,...s.data()};fillSet();render()}});
+}
+$('#logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db){['produits','journal','reglages'].forEach(c=>load(c).catch(()=>{}))}});
+$('#fL').addEventListener('submit',async ev=>{ev.preventDefault();$('#lM').textContent='';$('#lB').disabled=true;
+ const {error}=await sb.auth.signInWithPassword({email:$('#lE').value.trim(),password:$('#lP').value});
+ $('#lB').disabled=false;if(error){$('#lM').textContent='E-mail ou mot de passe incorrect.';return}start()});
+(async()=>{const {data:{session}}=await sb.auth.getSession();if(session)start();else{$('#login').hidden=false;$('#loadMsg').textContent=''}})();
+
+}
+</script>
+</body>
+</html>
