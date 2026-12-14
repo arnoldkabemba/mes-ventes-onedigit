@@ -116,6 +116,7 @@ tr.loss td{background:color-mix(in srgb,var(--coral) 12%,transparent)}
   <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px" for="lP">Mot de passe</label>
   <input id="lP" type="password" autocomplete="current-password" required minlength="6" style="width:100%;padding:12px;border-radius:12px;border:1px solid #cfd6ea;margin-bottom:16px">
   <button id="lB" style="width:100%;padding:13px;border-radius:12px;border:0;background:#16307a;color:#fff;font-weight:700;cursor:pointer">Se connecter</button>
+  <button type="button" id="lT" style="width:100%;margin-top:10px;padding:10px;border:0;background:none;color:#16307a;font-weight:600;cursor:pointer;text-decoration:underline">Première fois ? Créer mon compte</button>
   <p id="lM" style="font-size:13px;color:#c0392b;min-height:18px;margin:10px 0 0"></p>
  </form>
 </div>
@@ -290,6 +291,7 @@ function coll(c){return{onSnapshot(f,err){L[c].push(f);load(c).catch(e=>err&&err
   async delete(){const {error}=await sb.from(MAP[c].t).delete().eq('id',id);if(error)throw error;load(c)}}}}}
 const sbdb={collection:coll,doc(p){return{onSnapshot(f){L.reglages.push(f);load('reglages')},async set(d){const {data:{user}}=await sb.auth.getUser();const {error}=await sb.from('od_reglages').upsert({user_id:user.id,commission:d.commission,taux:d.taux,objectif:d.objectif});if(error)throw error;load('reglages')}}}};
 async function start(){
+ try{await sb.rpc('od_reclamer')}catch(e){}
  db=sbdb;$('#login').hidden=true;
  db.collection('produits').onSnapshot(s=>{$('#loadMsg').textContent='';prods=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ordre||0)-(b.ordre||0));render()},()=>{$('#loadMsg').textContent='Impossible de lire les produits. Vérifie ta connexion internet.'});
  db.collection('journal').onSnapshot(s=>{entries=s.docs.map(d=>({id:d.id,...d.data()}));render()});
@@ -297,9 +299,15 @@ async function start(){
 }
 $('#logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db){['produits','journal','reglages'].forEach(c=>load(c).catch(()=>{}))}});
-$('#fL').addEventListener('submit',async ev=>{ev.preventDefault();$('#lM').textContent='';$('#lB').disabled=true;
- const {error}=await sb.auth.signInWithPassword({email:$('#lE').value.trim(),password:$('#lP').value});
- $('#lB').disabled=false;if(error){$('#lM').textContent='E-mail ou mot de passe incorrect.';return}start()});
+let signup=false;
+$('#lT').onclick=()=>{signup=!signup;$('#lB').textContent=signup?'Créer mon compte':'Se connecter';$('#lT').textContent=signup?'J\'ai déjà un compte : me connecter':'Première fois ? Créer mon compte';$('#lP').autocomplete=signup?'new-password':'current-password';$('#lM').textContent=''};
+$('#fL').addEventListener('submit',async ev=>{ev.preventDefault();$('#lM').style.color='#c0392b';$('#lM').textContent='';$('#lB').disabled=true;
+ const cred={email:$('#lE').value.trim(),password:$('#lP').value};
+ const r=signup?await sb.auth.signUp({...cred,options:{emailRedirectTo:location.origin}}):await sb.auth.signInWithPassword(cred);
+ $('#lB').disabled=false;
+ if(r.error){$('#lM').textContent=signup?('Création impossible : '+(/registered/i.test(r.error.message)?'cet e-mail a déjà un compte.':'mot de passe de 6 caractères minimum.')):(/confirm/i.test(r.error.message)?'Confirme d\'abord ton e-mail (regarde ta boîte de réception).':'E-mail ou mot de passe incorrect.');return}
+ if(signup&&!r.data.session){$('#lM').style.color='#1f9d6b';$('#lM').textContent='Compte créé ! Ouvre l\'e-mail de confirmation, puis reviens te connecter.';signup=true;$('#lT').click();return}
+ start()});
 (async()=>{const {data:{session}}=await sb.auth.getSession();if(session)start();else{$('#login').hidden=false;$('#loadMsg').textContent=''}})();
 
 }
