@@ -107,6 +107,8 @@ tr.loss td{background:color-mix(in srgb,var(--coral) 12%,transparent)}
 .x{background:none;border:0;color:var(--mut);cursor:pointer;min-width:44px;min-height:44px}
 .empty{padding:28px;text-align:center;color:var(--mut)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}.stack td.n{text-align:start}}
+#fL input{background:#fff!important;color:#0f1a3a!important;-webkit-text-fill-color:#0f1a3a;font-size:16px;color-scheme:light}#fL input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset!important}
+input,select,textarea{color:var(--ink,#0f1a3a);font-size:16px}
 </style>
 <div id="login" hidden style="position:fixed;inset:0;z-index:50;background:radial-gradient(120% 90% at 100% 0%,#2b4fb3 0%,#16307a 55%,#0f2259 100%);display:grid;place-items:center;padding:24px">
  <form id="fL" style="width:100%;max-width:360px;background:#fff;color:#0f1a3a;border-radius:24px;padding:26px 22px;box-shadow:0 20px 50px #0006">
@@ -308,15 +310,15 @@ $('#lF').onclick=async()=>{const e=$('#lE').value.trim();if(!e){say('Écris d\'a
  const r=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});
  say(r.error?'Envoi impossible pour le moment, réessaie dans une minute.':'E-mail envoyé ! Ouvre-le et clique sur le lien pour choisir un nouveau mot de passe.',!r.error)};
 sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){recov=true;$('#login').hidden=false;$('#lE').closest('form').querySelector('[for=lE]').hidden=true;$('#lE').hidden=true;$('#lE').required=false;$('#lT').hidden=true;$('#lF').hidden=true;$('[for=lP]').textContent='Nouveau mot de passe';$('#lP').autocomplete='new-password';$('#lP').value='';$('#lB').textContent='Enregistrer le nouveau mot de passe';say('Choisis ton nouveau mot de passe (6 caractères minimum).',true)}});
-$('#fL').addEventListener('submit',async ev=>{ev.preventDefault();say('');$('#lB').disabled=true;
+$('#fL').addEventListener('submit',async ev=>{ev.preventDefault();say('');$('#lB').disabled=true;const lbl=$('#lB').textContent;$('#lB').textContent='Patiente…';const done=()=>{$('#lB').disabled=false;$('#lB').textContent=lbl};
  if(recov){const r=await sb.auth.updateUser({password:$('#lP').value});$('#lB').disabled=false;if(r.error){say('Mot de passe refusé : 6 caractères minimum.');return}recov=false;history.replaceState(null,'',location.pathname);start();return}
  const cred={email:$('#lE').value.trim(),password:$('#lP').value};
  const r=signup?await sb.auth.signUp({...cred,options:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword(cred);
- $('#lB').disabled=false;
- if(r.error){say(signup?(/registered/i.test(r.error.message)?'Cet e-mail a déjà un compte. Connecte-toi, ou touche « Mot de passe oublié ? ».':'Mot de passe de 6 caractères minimum.'):(/confirm/i.test(r.error.message)?'Confirme d\'abord ton e-mail (regarde ta boîte de réception).':'E-mail ou mot de passe incorrect. Si tu as oublié, touche « Mot de passe oublié ? ».'));return}
+ done();
+ if(r.error){const m=r.error.message||'';say(/registered|already/i.test(m)?'Cet e-mail a déjà un compte : connecte-toi.':/invalid login/i.test(m)?'E-mail ou mot de passe incorrect.':/password/i.test(m)?'Mot de passe trop court : 6 caractères minimum.':/rate|limit|seconds/i.test(m)?'Trop d\'essais. Attends une minute et réessaie.':/confirm/i.test(m)?'E-mail pas encore confirmé.':'Erreur : '+m);return}
  if(signup&&r.data.user&&r.data.user.identities&&r.data.user.identities.length===0){mode(false);say('Cet e-mail a déjà un compte (créé avant). Connecte-toi avec ton ancien mot de passe, ou touche « Mot de passe oublié ? ».');return}
  if(signup&&!r.data.session){mode(false);say('Compte créé ! Ouvre l\'e-mail de confirmation, puis reviens te connecter ici.',true);return}
- start()});
+ say('Connexion…',true);try{await start()}catch(e){say('Connecté, mais erreur de chargement : '+(e.message||e))}});
 (async()=>{const {data:{session}}=await sb.auth.getSession();if(/type=recovery/.test(location.hash))return;if(session)start();else{$('#login').hidden=false;$('#loadMsg').textContent=''}})();
 
 }
