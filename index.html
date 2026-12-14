@@ -341,6 +341,11 @@ function coll(c){return{onSnapshot(f,err){L[c].push(f);load(c).catch(e=>err&&err
   async delete(){const {error}=await sb.from(MAP[c].t).delete().eq('id',id);if(error)throw error;load(c)}}}}}
 const sbdb={collection:coll,doc(p){return{onSnapshot(f){L.reglages.push(f);load('reglages')},async set(d){const {data:{user}}=await sb.auth.getUser();const {error}=await sb.from('od_reglages').upsert({user_id:user.id,commission:d.commission,taux:d.taux,objectif:d.objectif});if(error)throw error;load('reglages')}}}};
 async function start(){
+ try{let done=false;try{done=localStorage.getItem('od_fix_campagne')==='1'}catch(e){}
+  if(!done){await sb.from('od_journal').delete().lt('date','2026-12-07');
+   await sb.from('od_journal').update({pub:10.19}).eq('date','2026-12-13').eq('pub',10.17);
+   await sb.from('od_journal').update({pub:5.32}).eq('date','2026-12-14').eq('pub',4.06);
+   try{localStorage.setItem('od_fix_campagne','1')}catch(e){}}}catch(e){}
  db=sbdb;$('#login').hidden=true;
  try{await Promise.race([sb.rpc('od_reclamer'),new Promise(r=>setTimeout(r,4000))])}catch(e){}
  db.collection('produits').onSnapshot(s=>{$('#loadMsg').textContent='';prods=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ordre||0)-(b.ordre||0));render()},()=>{$('#loadMsg').textContent='Impossible de lire les produits. Vérifie ta connexion internet.'});
