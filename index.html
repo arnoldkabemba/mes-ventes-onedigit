@@ -281,7 +281,7 @@ $('#gForm').addEventListener('submit',async ev=>{ev.preventDefault();const v=par
 
 
 const SB_URL='https://xqlbrjbbtpmaagaaghac.supabase.co',SB_KEY='sb_publishable_Ab3XamJXF7yPmeNH7JWN8Q_N1SEm9TG';
-const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,lock:async(n,t,f)=>await f()}});
 const MAP={produits:{t:'od_produits',to:d=>({nom:d.nom,prix:d.prix,ordre:d.ordre}),from:r=>({nom:r.nom,prix:+r.prix,ordre:+r.ordre})},
  journal:{t:'od_journal',to:d=>({date:d.date,produit:d.produit,nom_produit:d.nomProduit,prix:d.prix,ventes:d.ventes,pub:d.pub,note:d.note,ts:d.ts}),from:r=>({date:r.date,produit:r.produit,nomProduit:r.nom_produit,prix:+r.prix,ventes:+r.ventes,pub:+r.pub,note:r.note||'',ts:+r.ts})}};
 const L={produits:[],journal:[],reglages:[]};
@@ -294,8 +294,8 @@ function coll(c){return{onSnapshot(f,err){L[c].push(f);load(c).catch(e=>err&&err
   async delete(){const {error}=await sb.from(MAP[c].t).delete().eq('id',id);if(error)throw error;load(c)}}}}}
 const sbdb={collection:coll,doc(p){return{onSnapshot(f){L.reglages.push(f);load('reglages')},async set(d){const {data:{user}}=await sb.auth.getUser();const {error}=await sb.from('od_reglages').upsert({user_id:user.id,commission:d.commission,taux:d.taux,objectif:d.objectif});if(error)throw error;load('reglages')}}}};
 async function start(){
- try{await sb.rpc('od_reclamer')}catch(e){}
  db=sbdb;$('#login').hidden=true;
+ try{await Promise.race([sb.rpc('od_reclamer'),new Promise(r=>setTimeout(r,4000))])}catch(e){}
  db.collection('produits').onSnapshot(s=>{$('#loadMsg').textContent='';prods=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ordre||0)-(b.ordre||0));render()},()=>{$('#loadMsg').textContent='Impossible de lire les produits. Vérifie ta connexion internet.'});
  db.collection('journal').onSnapshot(s=>{entries=s.docs.map(d=>({id:d.id,...d.data()}));render()});
  db.doc('reglages/main').onSnapshot(s=>{if(s.exists){set={...set,...s.data()};fillSet();render()}});
@@ -318,7 +318,7 @@ $('#fL').addEventListener('submit',async ev=>{ev.preventDefault();say('');$('#lB
  if(r.error){const m=r.error.message||'';say(/registered|already/i.test(m)?'Cet e-mail a déjà un compte : connecte-toi.':/invalid login/i.test(m)?'E-mail ou mot de passe incorrect.':/password/i.test(m)?'Mot de passe trop court : 6 caractères minimum.':/rate|limit|seconds/i.test(m)?'Trop d\'essais. Attends une minute et réessaie.':/confirm/i.test(m)?'E-mail pas encore confirmé.':'Erreur : '+m);return}
  if(signup&&r.data.user&&r.data.user.identities&&r.data.user.identities.length===0){mode(false);say('Cet e-mail a déjà un compte (créé avant). Connecte-toi avec ton ancien mot de passe, ou touche « Mot de passe oublié ? ».');return}
  if(signup&&!r.data.session){mode(false);say('Compte créé ! Ouvre l\'e-mail de confirmation, puis reviens te connecter ici.',true);return}
- say('Connexion…',true);try{await start()}catch(e){say('Connecté, mais erreur de chargement : '+(e.message||e))}});
+ say('Connexion…',true);try{setTimeout(()=>start(),0);return}catch(e){say('Connecté, mais erreur de chargement : '+(e.message||e))}});
 (async()=>{const {data:{session}}=await sb.auth.getSession();if(/type=recovery/.test(location.hash))return;if(session)start();else{$('#login').hidden=false;$('#loadMsg').textContent=''}})();
 
 }
