@@ -38,7 +38,8 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input::-webkit
 .big{font:800 clamp(44px,13vw,64px)/1 Sora,sans-serif;letter-spacing:-.04em;margin:12px 0 6px}
 .big.neg{color:#ffb3aa}
 .fc{color:#a9b6de;font-size:14px}
-.goal{margin-top:20px;position:relative;z-index:1}
+.cap{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;position:relative;z-index:1}.cap div{background:#ffffff10;border-radius:14px;padding:10px 12px}.cap span{display:block;font-size:11.5px;color:#a9b6de}.cap b{font:700 18px Sora,sans-serif}
+.goal{margin-top:14px;position:relative;z-index:1}
 .gl{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#c8d3f5;margin-bottom:8px}
 .gbtn{display:inline-flex;align-items:center;gap:6px;border:0;background:#ffffff14;color:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}.gbtn b{font:700 14px Sora,sans-serif}.gbtn svg{width:13px;height:13px;fill:none;stroke:var(--gold);stroke-width:2.2}
 .gform{display:flex;gap:6px;align-items:center}.gform input{width:84px;padding:7px 10px;border-radius:10px;border:1px solid var(--gold);background:#0b1640;color:#fff;font-weight:700;text-align:right}.gok{border:0;border-radius:10px;background:var(--gold);color:#0b1540;font-weight:800;padding:8px 12px;cursor:pointer}
@@ -82,10 +83,11 @@ h2{font-size:22px}h3{font-size:17px}
 .jl{display:grid;gap:8px}
 .jr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px}
 .jr .dt{display:grid;place-items:center;height:48px;border-radius:14px;background:var(--card2);font:700 16px/1 Sora,sans-serif}.jr .dt small{display:block;font:500 10px Inter,sans-serif;color:var(--mut);text-transform:uppercase;margin-top:3px}
-.jr .mid b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jr .mid span{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jr .mi b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jr .mi span{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jr .r{text-align:right}.jr .r b{font:700 15px Sora,sans-serif;display:block}
 .jr .act{display:flex;margin-top:2px;gap:2px;justify-content:flex-end}
 .x{background:none;border:0;color:var(--mut);cursor:pointer;min-width:36px;min-height:32px;font-size:14px;border-radius:8px}.x:active{background:#ffffff12}
+.jr .calc{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;border-top:1px solid var(--line);padding-top:10px;margin-top:2px}.jr .calc div{font-size:11px;color:var(--mut)}.jr .calc b{display:block;font:700 14px Sora,sans-serif;color:var(--ink)}.jr .calc .m b{color:var(--coral)}.jr .calc .t b{color:var(--mint)}.jr.loss .calc .t b{color:var(--coral)}.jr.mid .calc .t b,.jr.mid .r b{color:#ffb547}.jr .cum{grid-column:1/-1;font-size:11.5px;color:var(--mut)}
 .jr.loss .dt{background:#ff6b5b1a;color:var(--coral)}
 .empty{padding:28px 16px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:18px}
 
@@ -154,10 +156,11 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   <div class="lab"><span>Bénéfice net du mois</span><span class="pill" id="kPill">—</span></div>
   <div class="big num" id="kBen">0,00 $</div>
   <div class="fc"><span id="kFc">0 FC</span> · après pub et commission Chariow</div>
+  <div class="cap"><div><span>Capital de départ</span><b class="num" id="kCap0">50 $</b></div><div><span>Capital actuel</span><b class="num" id="kCap1">50 $</b></div></div>
   <div class="goal"><div class="gl"><span>Objectif du mois</span><button type="button" id="gBtn" class="gbtn" aria-label="Modifier l'objectif"><b id="gVal">100 $</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button><form id="gForm" class="gform" hidden><input type="text" id="gIn" inputmode="decimal" autocomplete="off" aria-label="Objectif du mois en dollars"><button class="gok">OK</button></form></div><div class="bar"><i id="gBar"></i></div><small><span id="gTxt">—</span><span id="gPct">0 %</span></small></div>
  </div>
  <div class="kp">
-  <div><b class="num" id="kCa">0 $</b><span>Encaissé</span></div>
+  <div><b class="num" id="kCa">0 $</b><span>Encaissé (ventes)</span></div>
   <div><b class="num" id="kPub">0 $</b><span>Pub dépensée</span></div>
   <div><b class="num" id="kV">0</b><span>Ventes</span></div>
   <div class="roas" id="kRoasBox"><b class="num" id="kRoas">—</b><span>ROAS</span></div>
@@ -205,6 +208,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
  <div class="sec"><h2>Réglages</h2></div>
  <form id="fS" class="panel">
   <label>Commission Chariow (%)<input type="number" id="sC" min="0" max="100" step="0.1" inputmode="decimal" required></label>
+  <label>Capital de départ ($)<input type="number" id="sK" min="0" step="0.01" inputmode="decimal"></label>
   <label>Taux du jour : 1 $ = … FC<input type="number" id="sT" min="1" step="1" inputmode="numeric" required></label>
   <button class="go">Enregistrer les réglages</button><div class="msg" id="sMsg" role="status"></div>
  </form>
@@ -239,7 +243,7 @@ function render(){
  let ca=0,pub=0,v=0,be=0;es.forEach(e=>{const c=calc(e);ca+=c.ca;pub+=+e.pub||0;v+=+e.ventes||0;be+=c.be});
  $('#kBen').textContent=usd(be);$('#kBen').classList.toggle('neg',be<0);const pl0=$('#kPill');pl0.textContent=!es.length?'—':be>=0?'En gain':'En perte';pl0.className='pill'+(be<0?' bad':'');$('#kFc').textContent=Math.round(be*set.taux).toLocaleString('fr-FR')+' FC';
  $('#kCa').textContent=usd(ca);$('#kPub').textContent=usd(pub);$('#kV').textContent=v;
- $('#kMar').textContent=ca?pct(be/ca):'—';$('#kRoas').textContent=pub?(ca/pub).toLocaleString('fr-FR',{maximumFractionDigits:2})+'x':'—';$('#kCpv').textContent=v&&pub?usd(pub/v):'—';
+ const endKey=key+'-99';let tot=0;entries.forEach(e=>{if((e.date||'')<=endKey)tot+=calc(e).be});const c0=capital();$('#kCap0').textContent=usd(c0);$('#kCap1').textContent=usd(c0+tot);$('#kMar').textContent=ca?pct(be/ca):'—';$('#kRoas').textContent=pub?(ca/pub).toLocaleString('fr-FR',{maximumFractionDigits:2})+'x':'—';$('#kCpv').textContent=v&&pub?usd(pub/v):'—';
  const g=Math.max(0,Math.min(1,be/set.objectif));
  const roas=pub?ca/pub:0,seuil=1/(1-set.commission/100),reste=Math.max(0,set.objectif-be);
  $('#verdict').innerHTML=!es.length?'<p data-i="📝"><span><b>Ce mois-ci :</b> aucune vente notée pour l\'instant. Touche le bouton or <b>+</b> en bas pour noter ta première journée.</span></p>':
@@ -261,7 +265,7 @@ function render(){
  svg+=`<rect id="sel" x="0" y="0" width="${bw}" height="${H}" fill="#ffffff10" rx="3" style="display:none"/></svg>`;
  $('#chart').innerHTML=svg;
  $('#xax').innerHTML=[1,5,10,15,20,25,days].map(d=>`<span>${d}</span>`).join('');
- document.querySelectorAll('#chart .hit').forEach(el=>{const sh=()=>{const p=per[el.dataset.d-1];const s=$('#sel');s.style.display='';s.setAttribute('x',(p.d-1)*bw);$('#tip').innerHTML=p.n?`<b>${p.d} ${MOIS[cur.m]}</b> · ${p.v} vente(s) · encaissé ${usd(p.ca)} · pub ${usd(p.pub)} · <b class="${p.be<0?'neg-t':'pos-t'}">${p.be<0?'perte':'bénéfice'} ${usd(p.be)}</b><br><span class="note">Cumul du mois : ${usd(p.cum)}</span>`:`<b>${p.d} ${MOIS[cur.m]}</b> · rien de noté.`};el.addEventListener('click',sh);el.addEventListener('mouseenter',sh)});
+ document.querySelectorAll('#chart .hit').forEach(el=>{const sh=()=>{const p=per[el.dataset.d-1];const s=$('#sel');s.style.display='';s.setAttribute('x',(p.d-1)*bw);$('#tip').innerHTML=p.n?`<b>${p.d} ${MOIS[cur.m]}</b> · ${p.v} vente(s) · encaissé ${usd(p.ca)} · pub ${usd(p.pub)} · <b class="${p.be<0?'neg-t':'pos-t'}">il te reste ${usd(p.be)}</b><br><span class="note">Bénéfice cumulé du mois : ${usd(p.cum)}</span>`:`<b>${p.d} ${MOIS[cur.m]}</b> · rien de noté.`};el.addEventListener('click',sh);el.addEventListener('mouseenter',sh)});
  // products
  const byP={};es.forEach(e=>{const k=e.produit;byP[k]=byP[k]||{nom:e.nomProduit,ca:0,pub:0,v:0,be:0};const c=calc(e);byP[k].ca+=c.ca;byP[k].pub+=+e.pub||0;byP[k].v+=+e.ventes||0;byP[k].be+=c.be});
  const pl=Object.values(byP).sort((a,b)=>b.be-a.be),pm=Math.max(1,...pl.map(p=>Math.abs(p.be)));
@@ -270,7 +274,8 @@ function render(){
  const rows=[...es].sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
  $('#jCount').textContent=rows.length?rows.length+' jour(s)':'';
  const JS=['dim','lun','mar','mer','jeu','ven','sam'];
- $('#jl').innerHTML=rows.length?rows.map(e=>{const c=calc(e),dd=new Date(e.date+'T12:00');return`<div class="jr ${c.be<0?'loss':''}"><div class="dt"><span>${esc(e.date.slice(8,10))}<small>${JS[dd.getDay()]}</small></span></div><div class="mid"><b>${+e.ventes||0} vente(s) · pub ${usd(+e.pub||0)}</b><span>${esc(e.nomProduit)}${e.note?' · '+esc(e.note):''}</span></div><div class="r"><b class="${c.be<0?'neg-t':'pos-t'}">${c.be>0?'+':''}${usd(c.be)}</b><div class="act"><button class="x" data-ed="${esc(e.id)}" aria-label="Modifier">✎</button><button class="x" data-del="${esc(e.id)}" aria-label="Supprimer">✕</button></div></div></div>`}).join(''):'<div class="empty">Rien pour ce mois. Touche le bouton or <b>+</b> pour noter ta journée.</div>';
+ const cumCA={};let cc=0;[...es].sort((a,b)=>a.date.localeCompare(b.date)||(a.ts||0)-(b.ts||0)).forEach(e=>{cc+=calc(e).ca;cumCA[e.id]=cc});
+ $('#jl').innerHTML=rows.length?rows.map(e=>{const c=calc(e),dd=new Date(e.date+'T12:00'),m=c.ca?c.be/c.ca:(c.be<0?-1:0),cls=c.be<0?'loss':m<.5?'mid':'';return`<div class="jr ${cls}"><div class="dt"><span>${esc(e.date.slice(8,10))}<small>${JS[dd.getDay()]}</small></span></div><div class="mi"><b>${+e.ventes||0} vente(s)</b><span>${esc(e.nomProduit)}${e.note?' · '+esc(e.note):''}</span></div><div class="r"><b class="${c.be<0?'neg-t':'pos-t'}">${c.be>0?'+':''}${usd(c.be)}</b><div class="act"><button class="x" data-ed="${esc(e.id)}" aria-label="Modifier">✎</button><button class="x" data-del="${esc(e.id)}" aria-label="Supprimer">✕</button></div></div><div class="calc"><div>Encaissé<b>${usd(c.ca)}</b></div><div class="m">Pub<b>−${usd(+e.pub||0)}</b></div><div class="m">Chariow ${set.commission} %<b>−${usd(c.co)}</b></div><div class="t">Il te reste<b>${usd(c.be)}</b></div></div><div class="cum">Encaissé depuis le début du mois : ${usd(cumCA[e.id])}${c.ca?' · marge '+pct(m):''}</div></div>`}).join(''):'<div class="empty">Rien pour ce mois. Touche le bouton or <b>+</b> pour noter ta journée.</div>';
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>askDel(b));
  document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>startEdit(b.dataset.ed));
  // product select + list
@@ -314,8 +319,9 @@ $('#fE').addEventListener('submit',async ev=>{ev.preventDefault();if(!db){$('#eM
 $('#fP').addEventListener('submit',async ev=>{ev.preventDefault();if(!db)return;const n=$('#pN').value.trim(),px=+$('#pPx').value;if(!n||!(px>=0))return;
  await db.collection('produits').add({nom:n,prix:px,ordre:Date.now()});$('#pN').value='';$('#pPx').value='';$('#pMsg').textContent='Produit ajouté.'});
 $('#fS').addEventListener('submit',async ev=>{ev.preventDefault();if(!db)return;
- const s={commission:+$('#sC').value,taux:+$('#sT').value,objectif:set.objectif};await db.doc('reglages/main').set(s);$('#sMsg').textContent='Réglages enregistrés.'});
-function fillSet(){$('#sC').value=set.commission;$('#sT').value=set.taux}
+ try{localStorage.setItem('od_capital',+$('#sK').value||0)}catch(e){}render();const s={commission:+$('#sC').value,taux:+$('#sT').value,objectif:set.objectif};await db.doc('reglages/main').set(s);$('#sMsg').textContent='Réglages enregistrés.'});
+function fillSet(){$('#sC').value=set.commission;$('#sT').value=set.taux;$('#sK').value=capital()}
+function capital(){try{const v=localStorage.getItem('od_capital');return v===null?50:+v}catch(e){return 50}}
 fillSet();render();
 $('#gBtn').onclick=()=>{$('#gBtn').hidden=true;$('#gForm').hidden=false;$('#gIn').value=set.objectif;$('#gIn').focus();$('#gIn').select()};
 $('#gForm').addEventListener('submit',async ev=>{ev.preventDefault();const v=parseFloat($('#gIn').value.replace(',','.').replace(/\s/g,''));$('#gForm').hidden=true;$('#gBtn').hidden=false;if(!(v>0))return;set.objectif=v;render();if(db)await db.doc('reglages/main').set({...set,objectif:v})});
