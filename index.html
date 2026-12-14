@@ -117,6 +117,7 @@ tr.loss td{background:color-mix(in srgb,var(--coral) 12%,transparent)}
   <input id="lP" type="password" autocomplete="current-password" required minlength="6" style="width:100%;padding:12px;border-radius:12px;border:1px solid #cfd6ea;margin-bottom:16px">
   <button id="lB" style="width:100%;padding:13px;border-radius:12px;border:0;background:#16307a;color:#fff;font-weight:700;cursor:pointer">Se connecter</button>
   <button type="button" id="lT" style="width:100%;margin-top:10px;padding:10px;border:0;background:none;color:#16307a;font-weight:600;cursor:pointer;text-decoration:underline">Première fois ? Créer mon compte</button>
+  <button type="button" id="lF" style="width:100%;padding:6px;border:0;background:none;color:#5b6584;font-size:13px;cursor:pointer;text-decoration:underline">Mot de passe oublié ?</button>
   <p id="lM" style="font-size:13px;color:#c0392b;min-height:18px;margin:10px 0 0"></p>
  </form>
 </div>
@@ -299,16 +300,24 @@ async function start(){
 }
 $('#logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db){['produits','journal','reglages'].forEach(c=>load(c).catch(()=>{}))}});
-let signup=false;
-$('#lT').onclick=()=>{signup=!signup;$('#lB').textContent=signup?'Créer mon compte':'Se connecter';$('#lT').textContent=signup?'J\'ai déjà un compte : me connecter':'Première fois ? Créer mon compte';$('#lP').autocomplete=signup?'new-password':'current-password';$('#lM').textContent=''};
-$('#fL').addEventListener('submit',async ev=>{ev.preventDefault();$('#lM').style.color='#c0392b';$('#lM').textContent='';$('#lB').disabled=true;
+let signup=false,recov=false;
+const say=(t,ok)=>{$('#lM').style.color=ok?'#1f9d6b':'#c0392b';$('#lM').textContent=t};
+const mode=v=>{signup=v;$('#lB').textContent=signup?'Créer mon compte':'Se connecter';$('#lT').textContent=signup?'J\'ai déjà un compte : me connecter':'Première fois ? Créer mon compte';$('#lP').autocomplete=signup?'new-password':'current-password'};
+$('#lT').onclick=()=>{mode(!signup);say('')};
+$('#lF').onclick=async()=>{const e=$('#lE').value.trim();if(!e){say('Écris d\'abord ton e-mail ci-dessus.');$('#lE').focus();return}
+ const r=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});
+ say(r.error?'Envoi impossible pour le moment, réessaie dans une minute.':'E-mail envoyé ! Ouvre-le et clique sur le lien pour choisir un nouveau mot de passe.',!r.error)};
+sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){recov=true;$('#login').hidden=false;$('#lE').closest('form').querySelector('[for=lE]').hidden=true;$('#lE').hidden=true;$('#lE').required=false;$('#lT').hidden=true;$('#lF').hidden=true;$('[for=lP]').textContent='Nouveau mot de passe';$('#lP').autocomplete='new-password';$('#lP').value='';$('#lB').textContent='Enregistrer le nouveau mot de passe';say('Choisis ton nouveau mot de passe (6 caractères minimum).',true)}});
+$('#fL').addEventListener('submit',async ev=>{ev.preventDefault();say('');$('#lB').disabled=true;
+ if(recov){const r=await sb.auth.updateUser({password:$('#lP').value});$('#lB').disabled=false;if(r.error){say('Mot de passe refusé : 6 caractères minimum.');return}recov=false;history.replaceState(null,'',location.pathname);start();return}
  const cred={email:$('#lE').value.trim(),password:$('#lP').value};
- const r=signup?await sb.auth.signUp({...cred,options:{emailRedirectTo:location.origin}}):await sb.auth.signInWithPassword(cred);
+ const r=signup?await sb.auth.signUp({...cred,options:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword(cred);
  $('#lB').disabled=false;
- if(r.error){$('#lM').textContent=signup?('Création impossible : '+(/registered/i.test(r.error.message)?'cet e-mail a déjà un compte.':'mot de passe de 6 caractères minimum.')):(/confirm/i.test(r.error.message)?'Confirme d\'abord ton e-mail (regarde ta boîte de réception).':'E-mail ou mot de passe incorrect.');return}
- if(signup&&!r.data.session){$('#lM').style.color='#1f9d6b';$('#lM').textContent='Compte créé ! Ouvre l\'e-mail de confirmation, puis reviens te connecter.';signup=true;$('#lT').click();return}
+ if(r.error){say(signup?(/registered/i.test(r.error.message)?'Cet e-mail a déjà un compte. Connecte-toi, ou touche « Mot de passe oublié ? ».':'Mot de passe de 6 caractères minimum.'):(/confirm/i.test(r.error.message)?'Confirme d\'abord ton e-mail (regarde ta boîte de réception).':'E-mail ou mot de passe incorrect. Si tu as oublié, touche « Mot de passe oublié ? ».'));return}
+ if(signup&&r.data.user&&r.data.user.identities&&r.data.user.identities.length===0){mode(false);say('Cet e-mail a déjà un compte (créé avant). Connecte-toi avec ton ancien mot de passe, ou touche « Mot de passe oublié ? ».');return}
+ if(signup&&!r.data.session){mode(false);say('Compte créé ! Ouvre l\'e-mail de confirmation, puis reviens te connecter ici.',true);return}
  start()});
-(async()=>{const {data:{session}}=await sb.auth.getSession();if(session)start();else{$('#login').hidden=false;$('#loadMsg').textContent=''}})();
+(async()=>{const {data:{session}}=await sb.auth.getSession();if(/type=recovery/.test(location.hash))return;if(session)start();else{$('#login').hidden=false;$('#loadMsg').textContent=''}})();
 
 }
 </script>
